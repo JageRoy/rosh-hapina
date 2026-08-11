@@ -1,0 +1,71 @@
+name: Deploy site
+
+# Every push to main rebuilds the site from patterns.json and publishes it.
+# Editing the library is the whole workflow; nothing here needs touching.
+#
+# One-time setup: repository Settings -> Pages -> Source: "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Pillow
+        run: python -m pip install --quiet pillow
+
+      # base_path is '/repo' on a project site and '' on a user site or a
+      # custom domain; origin is the scheme and host. The build takes both.
+      - name: Resolve where the site will live
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Check the library against the built app
+        run: |
+          python build.py
+          node smoke.js
+
+      - name: Build the site
+        run: |
+          python build.py --site \
+            --base "${{ steps.pages.outputs.base_path }}/" \
+            --url  "${{ steps.pages.outputs.origin }}"
+
+      - name: Check the built site
+        run: node smoke.js --site dist
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

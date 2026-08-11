@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>שפת תבניות יהודית</title>
+<!--__HEAD_META__-->
+<!--__ASSET_LINKS__-->
+<style>
+/*__FONTS_CSS__*/
+  :root{
+    --canvas:#0E1418; --cream:#E8E2D4; --muted:#7E8B95; --faint:#4A565E;
+    --tchelet:#5FA8D3; --gilt:#C4A155; --carmine:#C4515F; --olive:#8AA05A;
+    --display:'Suez One',serif;
+    --he:'Frank Ruhl Libre','David Libre',serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--canvas);color:var(--cream);font-family:var(--he);min-height:100vh;overflow-x:hidden}
+  body::before{content:'';position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(95,168,211,.085), transparent 72%)}
+  a{color:inherit;text-decoration:none}
+  ::selection{background:rgba(95,168,211,.3)}
+  .wrap{position:relative;max-width:1240px;margin:0 auto;padding:2rem clamp(1rem,4vw,3rem) 5rem}
+
+  /* ---------- masthead ---------- */
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;flex-wrap:wrap;margin-bottom:1.4rem}
+  h1{font-family:var(--display);font-size:clamp(1.4rem,2.8vw,1.9rem);font-weight:400;line-height:1.15}
+  .sub{font-family:var(--mono);font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;
+       color:var(--muted);margin-top:.45rem;direction:ltr;text-align:right}
+  .search{width:min(260px,100%);padding:.45rem .1rem;font-family:var(--he);font-size:.95rem;
+    background:transparent;border:0;border-bottom:1px solid rgba(232,226,212,.25);
+    border-radius:0;color:var(--cream);text-align:right}
+  .search::placeholder{color:var(--faint)}
+  .search:focus{outline:none;border-bottom-color:var(--tchelet)}
+
+  /* ---------- work area ---------- */
+  .work{display:grid;grid-template-columns:1fr;gap:clamp(1rem,3vw,2.6rem);align-items:start}
+  body.mode-atlas   .stage{order:1} body.mode-atlas   #view{order:2}
+  body.mode-level   #view{order:1}  body.mode-level   .stage{order:2}
+  body.mode-pattern #view{order:1}  body.mode-pattern .stage{order:2}
+  body.mode-level   .work{grid-template-columns:minmax(258px,324px) 1fr}
+  body.mode-pattern .work{grid-template-columns:1fr minmax(150px,206px)}
+  .stage{position:relative;display:flex;justify-content:center;min-width:0}
+  .tilt{width:100%;max-width:700px}
+  svg.scene{display:block;width:100%;height:auto;overflow:visible}
+  body.mode-pattern .scene{display:none}
+  body.mode-pattern .stage{position:sticky;top:1.4rem;display:block}
+  body.mode-pattern .tilt{max-width:none}
+
+  #view{min-width:0}
+  .panel,.stage{transition:opacity .28s ease, transform .28s ease}
+  .panel.out,.stage.out{opacity:0;transition-duration:.17s}
+  .panel.out{transform:translateY(5px)}
+
+  /* ---------- the engraved plates ---------- */
+  .plate-img{position:relative;margin:0 0 1.3rem}
+  .plate-img img{display:block;width:100%;height:auto;
+    border-top:1px solid rgba(196,161,85,.35);
+    filter:brightness(.93) contrast(1.04) saturate(.92);
+    -webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);
+            mask-image:linear-gradient(to bottom,#000 72%,transparent 100%)}
+  .plate-cap{font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--faint);direction:ltr;text-align:right;margin-top:-.4rem}
+  .reading .plate-img{margin:0 0 2rem;max-width:34rem}
+
+  /* ---------- atlas index ---------- */
+  .idx-lede{max-width:34rem;font-size:.95rem;line-height:1.75;color:var(--muted);font-weight:300;margin:2.4rem 0 2rem}
+  .idx-lede b{color:var(--cream);font-weight:400}
+  .idx-level{margin:0 0 2rem;max-width:44rem}
+  .idx-level h2{display:flex;gap:.8rem;align-items:baseline;
+    border-bottom:1px solid rgba(232,226,212,.16);padding-bottom:.35rem;margin-bottom:.4rem}
+  .idx-level h2 .he{font-family:var(--display);font-size:1.3rem;font-weight:400}
+  .idx-level h2 .en{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .idx-level h2 .n{margin-inline-start:auto;font-family:var(--mono);font-size:.6rem;color:var(--faint)}
+  .idx{list-style:none}
+  .idx a{display:flex;align-items:baseline;gap:.6rem;padding:.32rem .15rem}
+  .idx a:hover{background:rgba(95,168,211,.07)}
+  .idx a:hover .idx-he{color:var(--tchelet)}
+  .idx-num{font-family:var(--mono);font-size:.68rem;color:var(--faint);min-width:2.1rem;direction:ltr;text-align:left;flex-shrink:0}
+  .idx-he{font-size:1rem;white-space:nowrap}
+  .idx-dots{flex:1;min-width:1.5rem;border-bottom:1px dotted rgba(232,226,212,.18);transform:translateY(-4px)}
+  .spatial{color:var(--gilt);font-size:.72rem;margin-inline-start:.25rem}
+  .no-results{color:var(--muted);font-style:italic;padding:2rem 0}
+  .colophon{margin-top:3rem;padding-top:1.2rem;border-top:1px solid rgba(232,226,212,.13);
+    max-width:44rem;font-size:.85rem;line-height:1.8;color:var(--muted);font-weight:300}
+  .c-meta{font-family:var(--mono);font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);margin-top:.7rem;direction:ltr;text-align:right}
+
+  /* ---------- level list ---------- */
+  .crumb{font-family:var(--mono);font-size:.63rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--muted);direction:ltr;text-align:right;display:block;margin-bottom:1rem}
+  .crumb:hover{color:var(--tchelet)}
+  .p-lv{font-family:var(--display);font-size:1.85rem;line-height:1.1}
+  .p-en{font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--muted);direction:ltr;text-align:right;margin-top:.4rem}
+  .p-rule{border:0;border-top:1px solid rgba(232,226,212,.16);margin:1rem 0 .3rem}
+  .plist{list-style:none}
+  .plist li{border-bottom:1px solid rgba(232,226,212,.07)}
+  .plist a{display:flex;gap:.7rem;align-items:baseline;padding:.6rem .2rem}
+  .plist a:hover{background:rgba(95,168,211,.07)}
+  .plist a:hover .pn-he{color:var(--tchelet)}
+  .pn-num{font-family:var(--mono);font-size:.68rem;color:var(--faint);min-width:2.1rem;direction:ltr;text-align:left;flex-shrink:0}
+  .pn-he{font-size:1rem;line-height:1.4}
+
+  /* ---------- pattern page ---------- */
+  .reading{max-width:42rem}
+  .eyebrow{display:flex;gap:.85rem;align-items:center;flex-wrap:wrap;font-family:var(--mono);
+    font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+  .eyebrow .ord{font-family:var(--he);font-size:.95rem;letter-spacing:0;text-transform:none;color:var(--cream)}
+  .badge{border:1px solid;padding:.05rem .45rem;font-size:.57rem}
+  .badge.draft{color:var(--gilt);border-color:var(--gilt)}
+  .badge.reviewed{color:var(--tchelet);border-color:var(--tchelet)}
+  .badge.approved{color:var(--olive);border-color:var(--olive)}
+  .p-title{font-family:var(--display);font-size:clamp(1.8rem,4vw,2.7rem);font-weight:400;line-height:1.16;margin-bottom:1.6rem}
+  .sect{margin:1.5rem 0}
+  .sect-label{display:flex;align-items:baseline;gap:.7rem;margin-bottom:.5rem}
+  .sect-label .term{font-weight:700;font-size:.98rem;color:var(--cream);flex-shrink:0}
+  .sect-label .rule{flex:1;border-top:1px solid rgba(232,226,212,.13)}
+  .sect p{font-size:1.06rem;line-height:1.85;color:#D6D0C2;font-weight:300}
+  .sect.problem p{color:var(--cream);font-weight:400}
+  .therefore{border-top:1px solid rgba(232,226,212,.2);padding-top:1.2rem;margin-top:2rem}
+
+  .sources{margin-top:2.4rem}
+  .src{margin:1.6rem 0;padding-inline-start:1rem;border-inline-start:2px solid var(--carmine)}
+  .src-ref{font-family:var(--mono);font-size:.65rem;letter-spacing:.12em;color:var(--carmine)}
+  .src-q{color:#E0808C;font-size:1.2rem;line-height:1.9;margin:.5rem 0;font-weight:400}
+  .src-q .dh{font-weight:700}
+  .src-i{font-size:.98rem;line-height:1.8;color:var(--muted);font-weight:300}
+  .ver{display:inline-block;font-family:var(--mono);font-size:.55rem;letter-spacing:.1em;
+    text-transform:uppercase;margin-top:.6rem;padding:.06rem .45rem;border:1px solid}
+  .ver.verified{color:var(--olive);border-color:var(--olive)}
+  .ver.high_confidence{color:var(--muted);border-color:rgba(232,226,212,.22)}
+  .ver.needs_review{color:var(--gilt);border-color:var(--gilt)}
+
+  .crit{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:.5rem}
+  .crit th{font-family:var(--mono);font-size:.58rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--muted);text-align:right;border-bottom:1px solid rgba(232,226,212,.2);padding:.4rem .5rem;font-weight:400}
+  .crit td{border-bottom:1px solid rgba(232,226,212,.08);padding:.55rem .5rem;vertical-align:top;font-weight:300}
+  .crit td.val{white-space:nowrap;font-family:var(--mono);font-size:.8rem;color:var(--gilt);direction:rtl;text-align:right}
+  .crit .basis{color:var(--muted);font-size:.85rem}
+  .mkey{font-family:var(--mono);font-size:.58rem;color:var(--faint);direction:ltr;text-align:right;margin-top:.25rem}
+  @media (max-width:640px){.crit td.val{white-space:normal}.crit th:nth-child(3),.crit td:nth-child(3){display:none}}
+
+  .adapt{background:rgba(196,161,85,.06);border-inline-start:2px solid var(--gilt);padding:.9rem 1.05rem;margin-top:1.8rem}
+  .adapt p{font-size:1rem;line-height:1.8;color:#D6D0C2;font-weight:300}
+  .tags{margin-top:1.6rem;display:flex;gap:.4rem;flex-wrap:wrap}
+  .tag-pill{font-size:.83rem;color:var(--muted);border:1px solid rgba(232,226,212,.18);padding:.05rem .55rem}
+
+  .rels{margin-top:2.4rem;border-top:1px solid rgba(232,226,212,.13);padding-top:1.2rem}
+  .relrow{display:flex;flex-wrap:wrap;gap:.45rem;align-items:baseline;margin-bottom:.7rem}
+  .relrow .lab{font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);margin-inline-end:.3rem}
+  .chip{border-bottom:1px solid var(--tchelet);color:var(--tchelet);font-size:.95rem;padding:0 .12rem;cursor:pointer}
+  .chip:hover{background:rgba(95,168,211,.16)}
+  .chip.conflict{border-bottom-color:var(--carmine);color:var(--carmine)}
+  .chip.conflict:hover{background:rgba(196,81,95,.16)}
+
+  .pager{display:flex;justify-content:space-between;gap:1rem;margin-top:2.6rem;
+    border-top:1px solid rgba(232,226,212,.13);padding-top:1.1rem}
+  .pager a{max-width:45%}
+  .pager .dir{font-family:var(--mono);font-size:.57rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--faint);display:block;margin-bottom:.15rem;direction:ltr}
+  .pager a:hover .nm{color:var(--tchelet)}
+  .pager .nm{font-size:.98rem}
+
+  /* ---------- locator ---------- */
+  #locator{display:none;width:100%;height:auto;max-width:206px}
+  body.mode-pattern #locator{display:block}
+  .lp{fill:rgba(232,226,212,.045);stroke:var(--cream);stroke-width:.7;stroke-opacity:.22;transition:all .3s ease}
+  .lp.cur{fill:rgba(95,168,211,.2);stroke:var(--tchelet);stroke-opacity:1;stroke-width:1}
+  .lp.tgt{fill:rgba(196,161,85,.18);stroke:var(--gilt);stroke-opacity:1;stroke-width:1}
+  .lconn{stroke:var(--gilt);stroke-width:.8;stroke-dasharray:3 2.5;opacity:0;transition:opacity .25s ease}
+  .lconn.on{opacity:.9}
+  .lmark{fill:var(--gilt);opacity:0;transition:opacity .25s ease}
+  .lmark.on{opacity:1}
+  .lmark.cur{fill:var(--tchelet)}
+  .loc-cap{display:none;font-family:var(--mono);font-size:.57rem;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--muted);direction:ltr;text-align:right;margin-top:.7rem;line-height:1.7}
+  body.mode-pattern .loc-cap{display:block}
+  .loc-cap b{color:var(--tchelet);font-weight:400}
+  .loc-cap i{color:var(--gilt);font-style:normal}
+
+  /* ---------- the exploded assembly ---------- */
+  #camera{transform-box:view-box;transform-origin:0 0;transition:transform 1.1s cubic-bezier(.34,.01,.2,1)}
+  .layer{transform:translateY(var(--dy));transition:transform 1.1s cubic-bezier(.34,.01,.2,1), opacity .4s ease;cursor:pointer}
+  .scene.assembled .layer{transform:translateY(0)}
+  .scene.focused .layer{opacity:.16}
+  .scene.focused .layer.on{opacity:1}
+  body.mode-level .layer{opacity:.08;cursor:default}
+  body.mode-level .layer.sel{opacity:1}
+  .face-top{fill:rgba(232,226,212,.14);stroke:var(--cream);stroke-width:.6;stroke-linejoin:round;transition:fill .8s ease}
+  .face-r{fill:rgba(232,226,212,.055);stroke:var(--cream);stroke-width:.45;stroke-opacity:.6;stroke-linejoin:round;transition:fill .8s ease}
+  .face-l{fill:rgba(232,226,212,.012);stroke:var(--cream);stroke-width:.45;stroke-opacity:.4;stroke-linejoin:round;transition:fill .8s ease}
+  .scene.assembled .bld .face-top{fill:var(--top)}
+  .scene.assembled .bld .face-r{fill:var(--rt)}
+  .scene.assembled .bld .face-l{fill:var(--lf)}
+  .ground-top{fill:rgba(232,226,212,.04);stroke:var(--cream);stroke-width:.6;stroke-opacity:.5;transition:fill .8s ease}
+  .scene.assembled .ground-top{fill:hsl(38 8% 13%)}
+  .contour{fill:none;stroke:var(--cream);stroke-width:.4;stroke-opacity:.2}
+  .ring{fill:none;stroke:var(--cream);stroke-width:.6;stroke-opacity:.72}
+  .ring-dash{fill:none;stroke:var(--gilt);stroke-width:.6;stroke-opacity:.62;stroke-dasharray:3.5 3.5}
+  .tick{stroke:var(--cream);stroke-width:.35;stroke-opacity:.28}
+  .radial{stroke:var(--cream);stroke-width:.35;stroke-opacity:.2}
+  .street{fill:rgba(232,226,212,.085);stroke:var(--cream);stroke-width:.55;stroke-opacity:.6}
+  .door{fill:var(--gilt);fill-opacity:.5;stroke:var(--gilt);stroke-width:.35}
+  .amah{fill:none;stroke:var(--carmine);stroke-width:.45}
+  .plate{fill:none;stroke:var(--cream);stroke-width:.35;stroke-opacity:.11;stroke-dasharray:2 3}
+  .ghost{fill:rgba(232,226,212,.02);stroke:var(--cream);stroke-width:.35;stroke-opacity:.2}
+  .layer.on .face-top{fill:rgba(95,168,211,.2);stroke:var(--tchelet)}
+  .layer.on .face-r{stroke:var(--tchelet);stroke-opacity:.78}
+  .layer.on .face-l{stroke:var(--tchelet);stroke-opacity:.52}
+  .layer.on .ring,.layer.on .ground-top{stroke:var(--tchelet)}
+  .layer.on .street{fill:rgba(95,168,211,.13);stroke:var(--tchelet)}
+  .anno{opacity:0;transition:opacity .45s ease .3s;cursor:pointer}
+  .scene:not(.assembled) .anno{opacity:1}
+  .lead{stroke:var(--gilt);stroke-width:.45;fill:none;stroke-opacity:.85}
+  .dim-num{font-family:var(--mono);font-size:6.2px;fill:var(--gilt);letter-spacing:.04em;direction:rtl}
+  .dim-he{font-family:var(--he);font-size:6px;fill:var(--cream);fill-opacity:.74;direction:rtl}
+  .dim-src{font-family:var(--mono);font-size:4px;fill:var(--carmine);letter-spacing:.1em;direction:ltr}
+  .anno:hover .dim-num,.anno:hover .dim-he{fill:var(--tchelet);fill-opacity:1}
+  .anno:hover .lead{stroke:var(--tchelet)}
+  .hit{fill:transparent;stroke:transparent}
+  .tag{cursor:pointer;opacity:0;transition:opacity .4s ease .35s}
+  .scene:not(.assembled) .tag{opacity:1}
+  .tag-he{font-family:var(--display);font-size:10.5px;fill:var(--cream)}
+  .tag-n{font-family:var(--mono);font-size:4.4px;fill:var(--muted);letter-spacing:.15em;direction:ltr}
+  .tag-rule{stroke:var(--cream);stroke-width:.35;stroke-opacity:.28}
+  .layer.on .tag-he,.layer.sel .tag-he{fill:var(--tchelet)}
+  .layer.on .tag-rule,.layer.sel .tag-rule{stroke:var(--tchelet);stroke-opacity:.8}
+  body.mode-level .scene .tag{opacity:0}
+  .axis{stroke:var(--cream);stroke-width:.4;stroke-opacity:.26;stroke-dasharray:7 3 1.5 3;transition:stroke-opacity .5s ease .35s}
+  .scene.assembled .axis{stroke-opacity:0}
+  body.mode-level .axis{stroke-opacity:.1}
+
+  .controls{display:flex;gap:.7rem;justify-content:center;margin-top:1.4rem;flex-wrap:wrap}
+  body:not(.mode-atlas) .controls,body:not(.mode-atlas) .hint{display:none}
+  button{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;
+    background:transparent;color:var(--cream);border:1px solid rgba(232,226,212,.26);
+    padding:.55rem 1.3rem;cursor:pointer;transition:all .2s ease}
+  button:hover{border-color:var(--tchelet);color:var(--tchelet)}
+  button[aria-pressed="true"]{border-color:var(--tchelet);color:var(--tchelet);background:rgba(95,168,211,.09)}
+  .hint{font-size:.78rem;color:var(--faint);text-align:center;margin-top:.8rem;font-weight:300}
+
+  /* ---------- site nav ---------- */
+  .nav{display:flex;gap:1.15rem;align-items:baseline;flex-wrap:wrap;margin-top:.7rem}
+  .nav a{font-size:.92rem;color:var(--muted);padding-bottom:.12rem;border-bottom:1px solid transparent}
+  .nav a:hover{color:var(--tchelet)}
+  .nav a[aria-current="page"]{color:var(--cream);border-bottom-color:var(--gilt)}
+  .skip{position:absolute;right:-9999px;top:0;z-index:9}
+  .skip:focus{right:0;background:var(--canvas);color:var(--tchelet);
+    padding:.6rem 1rem;border:1px solid var(--tchelet)}
+
+  /* ---------- editorial pages ---------- */
+  body.mode-page .stage,body.mode-nf .stage{display:none}
+  .pg{max-width:42rem}
+  .pg-lede{font-size:1.12rem;line-height:1.85;color:var(--cream);font-weight:300;margin:.4rem 0 2.2rem}
+  .pg-sect{margin:2rem 0 1rem}
+  .pg p{font-size:1.04rem;line-height:1.85;color:#D6D0C2;font-weight:300;margin-bottom:1rem}
+  .dl{margin:.5rem 0 1.5rem}
+  .dl>div{padding:.6rem 0;border-bottom:1px solid rgba(232,226,212,.07)}
+  .dl dt{font-weight:700;font-size:.98rem;color:var(--cream);margin-bottom:.2rem}
+  .dl dd{font-size:.98rem;line-height:1.8;color:#D6D0C2;font-weight:300}
+
+  .lvrow{padding:.75rem 0;border-bottom:1px solid rgba(232,226,212,.07)}
+  .lvrow .lvhead{display:flex;gap:.75rem;align-items:baseline}
+  .lvrow .lvname{font-family:var(--display);font-size:1.08rem;font-weight:400}
+  .lvrow .lvhead .en{font-family:var(--mono);font-size:.57rem;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--muted);direction:ltr}
+  .lvrow .lvn{margin-inline-start:auto;font-family:var(--mono);font-size:.6rem;color:var(--faint);flex-shrink:0}
+  .lvrow p{margin:.3rem 0 0;font-size:.97rem;line-height:1.75;color:var(--muted)}
+  .lvrow a:hover .lvname{color:var(--tchelet)}
+  .lvlist{margin:.5rem 0 1.5rem}
+  .rng{font-family:var(--mono);font-size:.95rem;color:var(--gilt)}
+
+  .bg-row{display:flex;gap:.85rem;align-items:baseline;flex-wrap:wrap;
+    padding:.6rem 0;border-bottom:1px solid rgba(232,226,212,.07)}
+  .bg-row .bg-txt{flex:1;min-width:15rem;font-size:.97rem;line-height:1.75;color:#D6D0C2;font-weight:300}
+
+  .anat{margin:1.5rem 0 2rem;padding-inline-start:1.15rem;
+    border-inline-start:2px solid rgba(232,226,212,.14)}
+  .anat-step{margin-bottom:1.8rem}
+  .anat-term{font-weight:700;font-size:.98rem;color:var(--cream);margin-bottom:.35rem}
+  .anat-note{font-size:.97rem;line-height:1.8;color:#D6D0C2;font-weight:300;margin-bottom:.55rem}
+  .anat-eg{background:rgba(232,226,212,.035);border-inline-start:2px solid var(--tchelet);
+    padding:.75rem .95rem;font-size:.95rem;line-height:1.8;color:var(--muted);font-weight:300}
+  .anat-eg .eg-lab{display:block;font-family:var(--mono);font-size:.53rem;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--faint);margin-bottom:.4rem;direction:ltr;text-align:right}
+  .anat-eg q{quotes:none}
+
+  .nf{max-width:34rem;padding:1.5rem 0 3rem}
+  .nf-code{font-family:var(--mono);font-size:.62rem;letter-spacing:.2em;color:var(--carmine);
+    direction:ltr;text-align:right;margin-bottom:.7rem}
+  .nf h2{font-family:var(--display);font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:400;margin-bottom:.9rem}
+  .nf p{color:var(--muted);line-height:1.8;font-weight:300;margin-bottom:1.4rem}
+
+  :focus-visible{outline:2px solid var(--tchelet);outline-offset:3px}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .layer,.anno,.tag,.axis,#camera,.panel,.stage,.lp,.lconn,.lmark{transition:none}
+  }
+  @media (max-width:760px){
+    body.mode-level .work,body.mode-pattern .work{grid-template-columns:1fr}
+    body.mode-pattern .stage{position:static}
+    body.mode-pattern #view{order:2} body.mode-pattern .stage{order:1}
+    .layer{cursor:default}
+    #locator{max-width:150px}
+    .idx-he{white-space:normal}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    body::before,.stage,.controls,.hint,.search,.pager,.crumb,.nav,.skip{display:none!important}
+    .work{grid-template-columns:1fr!important}
+    .src-q{color:#8E1F2F}
+    .sect p,.src-i,.adapt p{color:#222}
+  }
+</style>
+</head>
+<body class="mode-atlas">
+<a class="skip" href="#view">דלג לתוכן</a>
+<div class="wrap">
+  <header>
+    <div>
+      <h1><a href="__BASE__">שפת תבניות יהודית</a></h1>
+      <div class="sub" id="sub"></div>
+      <nav class="nav" id="nav" aria-label="ניווט ראשי"></nav>
+    </div>
+    <input id="search" class="search" type="search" placeholder="חיפוש בתבניות, במקורות ובתגיות…" aria-label="חיפוש">
+  </header>
+
+  <div class="work">
+    <main class="panel" id="view"></main>
+    <div class="stage" id="stage">
+      <div class="tilt">
+        <svg class="scene" id="scene" viewBox="-178 -308 426 504" role="img" aria-label="תצוגת פיצוץ של מפלסי היישוב">
+          <g id="camera"><g id="guides"></g><g id="layers"></g></g>
+        </svg>
+        <svg id="locator" viewBox="-70 -104 140 186" role="img" aria-label="מאתר מפלסים"></svg>
+        <div class="loc-cap" id="locCap"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls"><button id="toggle" aria-pressed="true">פירוק / הרכבה</button></div>
+  <p class="hint">ריחוף מבודד שכבה · לחיצה על מידה פותחת את התבנית שממנה היא נשלפה</p>
+</div>
+
+<script>
+const LIBRARY = /*__LIBRARY_JSON__*/;
+
+/* Editorial prose (pages.json). The library above is the data; this is the
+   writing around it. A build with no pages.json simply has no essay pages. */
+const PAGES_SRC = /*__PAGES_JSON__*/null;
+
+/* Where the site is mounted: '/' for a custom domain or a user site,
+   '/repo-name/' for a GitHub Pages project site. build.py injects it. */
+const BASE = '__BASE__';
+
+/* The single-file builds get opened straight from disk, where pushState is
+   forbidden and location.pathname is the file's own path. Those route on the
+   hash; only the deployed site routes on real paths. */
+const HASH_ROUTING = __HASH_ROUTING__;
+const ROOT = () => HASH_ROUTING ? '#/' : BASE;
+
+/* ==========================================================================
+   Everything below is derived from LIBRARY. Adding a pattern to patterns.json
+   and rebuilding is the only step needed for it to appear everywhere.
+   ========================================================================== */
+
+const patterns = LIBRARY.patterns.slice().sort((a,b)=>a.number-b.number);
+const byId = Object.fromEntries(patterns.map(p=>[p.id,p]));
+const levels = LIBRARY.library.levels;
+
+/* presentation names for the levels; a level with no entry still works */
+const LEVEL_META = {
+  vision:{he:'חזון',en:'SITE'},        community:{he:'קהילה',en:'BOUNDARY'},
+  neighborhood:{he:'שכונה',en:'COURTYARD'}, street:{he:'רחוב',en:'PUBLIC REALM'},
+  building:{he:'בניין',en:'DWELLING'},  detail:{he:'פרט',en:'THRESHOLD'}
+};
+const lvHe = id => (LEVEL_META[id]||{}).he || id;
+const lvEn = id => (LEVEL_META[id]||{}).en || String(id).toUpperCase();
+const LVI = Object.fromEntries(levels.map((l,i)=>[l,i]));
+const byLevel = {}; levels.forEach(l=>byLevel[l]=[]);
+patterns.forEach(p=>{ if(byLevel[p.level]) byLevel[p.level].push(p); });
+
+const STATUS = {draft:'טיוטה', reviewed:'נבדק', approved:'מאושר'};
+const VER = {verified:'מאומת מול נוסח מודפס', high_confidence:'ודאות גבוהה', needs_review:'טעון בדיקה'};
+/* The plates normally load from PICTURES/web/. `build.py --standalone` fills
+   this map with base64 data URIs instead, producing one self-contained file
+   that can be sent as a single attachment. */
+const PLATE_DATA = /*__PLATE_DATA__*/null;
+/* absolute, because a pattern lives at /p/<id>/ and a relative path would
+   resolve against that folder. build.py points it at the working copy or dist. */
+const PLATE_DIR = '__PLATE_DIR__';
+const plateSrc = n => (PLATE_DATA && PLATE_DATA[n]) || (PLATE_DIR + n + '.webp');
+
+const REL_LAB = {larger:'השלמה לתבניות גדולות', smaller:'מושלמת בידי', related:'קשור', conflicts:'במתח עם'};
+
+/* ---------- links ----------
+   Every route is a real path, so each page is its own document that a crawler
+   can reach and a reader can share. The client router below takes over after
+   the first load; without JavaScript the links still work as plain hrefs. */
+const PAGES = Object.fromEntries(((PAGES_SRC && PAGES_SRC.pages) || []).map(p => [p.slug, p]));
+const U = {
+  home:    ()   => ROOT(),
+  level:   id   => ROOT() + 'lv/' + encodeURIComponent(id) + '/',
+  pattern: id   => ROOT() + 'p/'  + encodeURIComponent(id) + '/',
+  page:    slug => ROOT() + encodeURIComponent(slug) + '/'
+};
+
+/* Authored presentation assets, keyed by id. These are drawings and photographs,
+   not data — a pattern with no entry simply renders without them. */
+const MARK = {
+  'shabbat-radius':[46.25,153.75], 'open-belt-migrash':[55.45,144.55],
+  'house-court-alley':[70,130],    'hierarchy-of-ways':[64.64,135.36],
+  'place-for-sukkah':[58,107],     'unfinished-amah':[81.5,130]
+};
+const PLATE = {'sacred-center':['gate','מחנה ישראל — המשכן במרכז, שלוש טבעות סביבו']};
+const LV_PLATE = {
+  vision:['עיר על גבעה בהר יהודה, טרסות אבן במורדות',1000,667],
+  community:['עיר מוקפת חומה וחגורת מגרש פתוחה',1000,667],
+  neighborhood:['אשכול בתים סביב חצר משותפת אחת',1000,667],
+  street:['סמטה מקורה — קורה חוצה את פתח המבוי',1000,667],
+  building:['בית חצר בחתך — גג שטוח וסוכה עליו',1000,667],
+  detail:['סף הבית — שקע מזוזה מימין, גומחת נר משמאל',750,1000]
+};
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function heNum(n){
+  const ones=['','א','ב','ג','ד','ה','ו','ז','ח','ט'];
+  const tens=['','י','כ','ל','מ','נ','ס','ע','פ','צ'];
+  const hundreds=['','ק','ר','ש','ת'];
+  let s='', m=n, h=Math.floor(m/100); m%=100;
+  while(h>4){s+='ת';h-=4;}
+  s+=hundreds[h]||'';
+  if(m===15) s+='טו'; else if(m===16) s+='טז';
+  else s+=(tens[Math.floor(m/10)]||'')+(ones[m%10]||'');
+  if(!s.length) return String(n);
+  if(s.length===1) return s+'׳';
+  return s.slice(0,-1)+'״'+s.slice(-1);
+}
+/* first word of a quote is the dibbur hamatchil */
+function rubricQuote(q){
+  const e=esc(q), i=e.indexOf(' ');
+  if(i<0) return '<span class="dh">'+e+'</span>';
+  return '<span class="dh">'+e.slice(0,i)+'</span>'+e.slice(i);
+}
+/* The library mixes Hebrew and English units ('m׳' and 'm2', 'houses' and
+   'ספים'). Translate on the way out so the interface stays Hebrew whatever the
+   data says; an unmapped unit is passed through untouched. */
+const OPSYM = {'<=':'≤','>=':'≥','<':'<','>':'>','==':'=','=':'='};
+const UNIT_HE = {
+  m:'מ׳', m2:'מ״ר', m2_per_resident:'מ״ר לתושב', m2_per_family:'מ״ר למשפחה',
+  cm:'ס״מ', windows:'חלונות', components:'רכיבים', houses:'בתים',
+  children_per_teacher:'ילדים למלמד', days:'ימים', days_per_week:'ימים בשבוע',
+  units:'יחידות', seats:'מקומות ישיבה', ratio:'יחס', people:'נפשות'
+};
+const unitHe = u => u==null ? '' : ' ' + esc(UNIT_HE[u] || u);
+/* The numeric part is wrapped in an LTR isolate. Without it the en dash between
+   two numbers is a neutral character, takes the RTL paragraph direction, and
+   "0.48–0.576" renders reversed as "0.576–0.48". */
+const LRI='⁦', PDI='⁩';
+function fmtValue(c){
+  if(c.operator==='boolean') return c.value===true ? 'נדרש' : 'אסור שיתקיים';
+  const num = (c.operator==='range' && Array.isArray(c.value))
+    ? esc(c.value[0])+'–'+esc(c.value[1])
+    : (OPSYM[c.operator]||esc(c.operator))+' '+esc(String(c.value));
+  return LRI+num+PDI+unitHe(c.unit);
+}
+
+/* ---------- isometric projection ---------- */
+const C=Math.cos(Math.PI/6), S=Math.sin(Math.PI/6);
+const P=(x,y,z=0)=>[(x-y)*C,(x+y)*S-z];
+const f=n=>Math.round(n*100)/100;
+const pts=a=>a.map(p=>f(p[0])+','+f(p[1])).join(' ');
+const planPts=(a,z=0)=>pts(a.map(p=>P(p[0],p[1],z)));
+const planD=(a,z=0)=>'M'+a.map(p=>{const q=P(p[0],p[1],z);return f(q[0])+' '+f(q[1]);}).join(' L')+' Z';
+const rectPts=(x,y,w,d)=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]];
+function shade(t){const L=24+t*26,c=l=>`hsl(38 9% ${l.toFixed(1)}%)`;return [c(L),c(L*0.66),c(L*0.4)];}
+function box(x,y,w,d,h,z0=0,tone=0.5){
+  const zt=z0+h,[ct,cr,cl]=shade(tone);
+  return `<g class="bld" style="--top:${ct};--rt:${cr};--lf:${cl}">`
+    +`<polygon class="face-l" points="${pts([P(x,y+d,zt),P(x+w,y+d,zt),P(x+w,y+d,z0),P(x,y+d,z0)])}"/>`
+    +`<polygon class="face-r" points="${pts([P(x+w,y,zt),P(x+w,y+d,zt),P(x+w,y+d,z0),P(x+w,y,z0)])}"/>`
+    +`<polygon class="face-top" points="${planPts(rectPts(x,y,w,d),zt)}"/></g>`;
+}
+function ringPts(cx,cy,r,n=76){const a=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2;a.push([cx+r*Math.cos(t),cy+r*Math.sin(t)]);}return a;}
+const ringPoly=(cx,cy,r,z=0,cls='ring')=>`<polygon class="${cls}" points="${planPts(ringPts(cx,cy,r),z)}"/>`;
+function courtyard(x,y,w,d,bar,h,z0=0,tone=0.5){
+  return box(x,y,w,bar,h,z0,tone+0.07)+box(x,y+d-bar,w,bar,h,z0,tone-0.05)
+       +box(x,y+bar,bar,d-2*bar,h,z0,tone)+box(x+w-bar,y+bar,bar,d-2*bar,h,z0,tone-0.09);
+}
+function ghostBlock(x,y,w,d,z0,h){
+  const zt=z0+h;
+  return `<polygon class="ghost" points="${planPts(rectPts(x,y,w,d),zt)}"/>`
+    +`<polygon class="ghost" points="${pts([P(x,y+d,zt),P(x+w,y+d,zt),P(x+w,y+d,z0),P(x,y+d,z0)])}"/>`
+    +`<polygon class="ghost" points="${pts([P(x+w,y,zt),P(x+w,y+d,zt),P(x+w,y+d,z0),P(x+w,y,z0)])}"/>`;
+}
+const onSouthFace=(yF,x0,w,z0,h,cls)=>`<polygon class="${cls}" points="${pts([P(x0,yF,z0+h),P(x0+w,yF,z0+h),P(x0+w,yF,z0),P(x0,yF,z0)])}"/>`;
+
+/* Dimension callouts are links to the pattern the number was taken from.
+   The value and unit are read from that pattern's measurableCriteria, so the
+   drawing cannot drift from the library. */
+const RAIL=-104;
+function callout(pid, key, px,py,pz, dy, he){
+  const p=byId[pid]; if(!p) return '';
+  const c=(p.measurableCriteria||[]).find(x=>x.metricKey===key); if(!c) return '';
+  const a=P(px,py,pz), by=a[1]+dy, kx=a[0]-7;
+  const num=fmtValue(c);
+  return `<a class="anno" href="${esc(U.pattern(pid))}" aria-label="${esc(he)}">`
+    +`<rect class="hit" x="${RAIL-92}" y="${f(by-8)}" width="${92+Math.abs(RAIL-a[0])+8}" height="22"/>`
+    +`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="1.1" fill="var(--gilt)"/>`
+    +`<path class="lead" d="M${f(a[0])} ${f(a[1])} L${f(kx)} ${f(by)} L${RAIL} ${f(by)}"/>`
+    +`<text class="dim-num" x="${RAIL-4}" y="${f(by-2.8)}" text-anchor="end">${num}</text>`
+    +`<text class="dim-he" x="${RAIL-4}" y="${f(by+5.6)}" text-anchor="start">${esc(he)}</text>`
+    +`<text class="dim-src" x="${RAIL-4}" y="${f(by+11.6)}" text-anchor="end">${heNum(p.number)}</text></a>`;
+}
+function tagFor(i,lid){
+  const a=P(180,20,0);
+  return `<a class="tag" href="${esc(U.level(lid))}">`
+    +`<line class="tag-rule" x1="${f(a[0])+6}" y1="${f(a[1])}" x2="${f(a[0])+22}" y2="${f(a[1])}"/>`
+    +`<text class="tag-he" x="${f(a[0])+27}" y="${f(a[1])+3.2}">${esc(lvHe(lid))}</text>`
+    +`<text class="tag-n" x="${f(a[0])+27}" y="${f(a[1])+10.4}">LEVEL ${i+1} — ${esc(lvEn(lid))}</text></a>`;
+}
+const plate=()=>`<polygon class="plate" points="${planPts(rectPts(20,20,160,160),0)}"/>`;
+
+/* ---------- the authored plan ---------- */
+const CX=100,CY=100,WALL_R=50,BAR=5;
+const COURTS=[[70,70,18,18],[112,70,18,18],[70,112,18,18],[112,112,18,18]];
+const INFILL=[
+  [93,58,14,9,8,0.42],[58,94,9,13,10,0.66],[128,101,12,8,14,0.34],
+  [78,132,15,7,9,0.78],[60,80,9,12,11,0.30],[93,72,10,8,13,0.58],
+  [104,131,9,8,7,0.50],[88,116,8,11,12,0.36],[104,76,7,10,10,0.70]
+];
+const BUILT=COURTS.concat(INFILL.map(b=>[b[0],b[1],b[2],b[3]]));
+
+const BUILDERS={
+  vision(){
+    let s='';const T=6;
+    s+=`<polygon class="face-l" points="${pts([P(20,180,0),P(180,180,0),P(180,180,-T),P(20,180,-T)])}"/>`;
+    s+=`<polygon class="face-r" points="${pts([P(180,20,0),P(180,180,0),P(180,180,-T),P(180,20,-T)])}"/>`;
+    s+=`<polygon class="ground-top" points="${planPts(rectPts(20,20,160,160),0)}"/>`;
+    for(let i=1;i<6;i++){
+      let d='';
+      for(let x=20;x<=180;x+=6){const y=20+i*26+Math.sin(x/30+i*1.4)*5.5,q=P(x,y,0);d+=(x===20?'M':'L')+f(q[0])+' '+f(q[1]);}
+      s+=`<path class="contour" d="${d}"/>`;
+    }
+    s+=ringPoly(CX,CY,76,0,'ring-dash');
+    s+=callout('shabbat-radius','max_walk_to_center_m',46.25,153.75,0,-8,'תחום שבת');
+    return s;
+  },
+  community(){
+    let s=plate();const inner=ringPts(CX,CY,WALL_R),WH=9;
+    s+=`<polygon class="ring" points="${planPts(inner,WH)}" style="stroke-width:.85;stroke-opacity:.9"/>`;
+    s+=`<polygon class="ring" points="${planPts(inner,0)}" style="stroke-opacity:.4"/>`;
+    for(let i=0;i<inner.length;i+=2){
+      const a=P(inner[i][0],inner[i][1],0),b=P(inner[i][0],inner[i][1],WH);
+      s+=`<line class="tick" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+    }
+    [[0,-1],[1,0],[0,1],[-1,0]].forEach(([ux,uy])=>{
+      const a=P(CX,CY,0),b=P(CX+ux*WALL_R,CY+uy*WALL_R,0);
+      s+=`<line class="radial" x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`;
+      s+=box(CX+ux*WALL_R-4.5,CY+uy*WALL_R-4.5,9,9,14,0,0.72);
+    });
+    s+=box(CX-6,CY-6,12,12,17,0,1);
+    s+=ringPoly(CX,CY,63,0,'ring-dash');
+    s+=callout('open-belt-migrash','open_belt_width_m',55.45,144.55,0,-8,'מגרש — חגורה פתוחה');
+    return s;
+  },
+  neighborhood(){
+    let s=plate();const tones=[0.54,0.66,0.44,0.60];
+    COURTS.forEach(([x,y,w,d],i)=>{s+=courtyard(x,y,w,d,BAR,12,0,tones[i]);});
+    s+=callout('house-court-alley','houses_per_courtyard',70,130,12,-8,'בתים לחצר');
+    return s;
+  },
+  street(){
+    let s=plate(),d=planD(ringPts(CX,CY,WALL_R),0);
+    BUILT.forEach(([x,y,w,dd])=>{d+=planD(rectPts(x,y,w,dd),0);});
+    s+=`<path class="street" d="${d}" fill-rule="evenodd"/>`;
+    s+=callout('hierarchy-of-ways','path_width_m',64.64,135.36,0,-8,'מבוי — ארבע אמות');
+    return s;
+  },
+  building(){
+    let s=plate();
+    INFILL.forEach(([x,y,w,d,h,t])=>{s+=box(x,y,w,d,h,0,t);});
+    s+=callout('place-for-sukkah','open_sky_area_per_dwelling_m2',58,107,10,-8,'מקום לסוכה');
+    return s;
+  },
+  detail(){
+    let s=plate();
+    COURTS.forEach(([x,y,w,d])=>{
+      s+=ghostBlock(x,y+d-BAR,w,BAR,0,12);
+      s+=onSouthFace(y+d,x+w/2-2.6,5.2,0,7.5,'door');
+      s+=onSouthFace(y+d,x+w-6.5,3.4,4,3.4,'amah');
+    });
+    [3,2,4].map(i=>INFILL[i]).forEach(([x,y,w,d,h])=>{
+      s+=ghostBlock(x,y,w,d,0,h);
+      s+=onSouthFace(y+d,x+w/2-2,4,0,Math.min(6.5,h-2),'door');
+    });
+    s+=callout('unfinished-amah','zecher_churban_square_size_m',81.5,130,7.4,-8,'אמה על אמה');
+    return s;
+  }
+};
+
+const STEP=60;
+document.getElementById('layers').innerHTML = levels.map((lid,i)=>{
+  const build = BUILDERS[lid] || plate;
+  return `<g class="layer" data-id="${esc(lid)}" data-i="${i}" style="--dy:${-i*STEP}px">${build()}${tagFor(i,lid)}</g>`;
+}).join('');
+document.getElementById('guides').innerHTML =
+  [[20,20],[180,20],[20,180],[180,180]].map(([x,y])=>{
+    const a=P(x,y,0);
+    return `<line class="axis" x1="${f(a[0])}" y1="${f(a[1])+4}" x2="${f(a[0])}" y2="${f(a[1]-(levels.length-1)*STEP-18)}"/>`;
+  }).join('');
+
+/* ---------- locator ---------- */
+const LP=70, LSTEP=18;
+const lproj=(x,y,i)=>{const q=P(x,y,0);return [q[0],q[1]-i*LSTEP];};
+const lmap=(px,py)=>[(px-20)/160*LP,(py-20)/160*LP];
+(function(){
+  let s='';
+  for(let i=0;i<levels.length;i++){
+    s+=`<polygon class="lp" data-i="${i}" points="${pts([[0,0],[LP,0],[LP,LP],[0,LP]].map(p=>lproj(p[0],p[1],i)))}"/>`;
+  }
+  s+=`<line class="lconn" x1="0" y1="0" x2="0" y2="0"/><circle class="lmark cur" r="2.4"/><circle class="lmark tgt" r="2.4"/>`;
+  document.getElementById('locator').innerHTML=s;
+})();
+
+function locator(curPid, tgtPid){
+  const el=document.getElementById('locator');
+  if(!el || typeof el.querySelectorAll!=='function') return;
+  const cur=byId[curPid]; if(!cur) return;
+  const ci=LVI[cur.level], tgt=tgtPid?byId[tgtPid]:null, ti=tgt?LVI[tgt.level]:-1;
+  el.querySelectorAll('.lp').forEach(p=>{
+    const i=+p.dataset.i;
+    p.classList.toggle('cur',i===ci);
+    p.classList.toggle('tgt',i===ti&&i!==ci);
+  });
+  const setMark=(sel,pid,i)=>{
+    const m=el.querySelector(sel), pos=pid&&MARK[pid];
+    if(!m) return;
+    if(!pos){m.classList.remove('on');return;}
+    const [lx,ly]=lmap(pos[0],pos[1]), q=lproj(lx,ly,i);
+    m.setAttribute('cx',f(q[0])); m.setAttribute('cy',f(q[1])); m.classList.add('on');
+  };
+  setMark('.lmark.cur',curPid,ci);
+  setMark('.lmark.tgt',tgtPid,ti);
+  const conn=el.querySelector('.lconn');
+  if(conn){
+    if(tgt&&ti!==ci){
+      const a=lproj(LP/2,LP/2,ci), b=lproj(LP/2,LP/2,ti);
+      conn.setAttribute('x1',f(a[0]));conn.setAttribute('y1',f(a[1]));
+      conn.setAttribute('x2',f(b[0]));conn.setAttribute('y2',f(b[1]));
+      conn.classList.add('on');
+    } else conn.classList.remove('on');
+  }
+  const cap=document.getElementById('locCap');
+  if(cap) cap.innerHTML = `LEVEL ${ci+1} · <b>${esc(lvHe(cur.level))}</b>`
+    + (tgt?`<br>→ LEVEL ${ti+1} · <i>${esc(lvHe(tgt.level))}</i>`:'');
+}
+
+/* ---------- search ---------- */
+let query='';
+function matches(p){
+  if(!query) return true;
+  const hay=[p.name.he,p.name.en,(p.tags||[]).join(' '),p.context,p.problem,p.solution,
+    (p.sources||[]).map(s=>s.ref.he+' '+(s.quote||'')+' '+s.interpretation).join(' '),
+    (p.measurableCriteria||[]).map(c=>c.description||'').join(' ')].join(' ').toLowerCase();
+  return hay.includes(query);
+}
+
+/* ---------- views ---------- */
+function plateFigure(lid,i){
+  const m=LV_PLATE[lid]; if(!m) return '';
+  return `<figure class="plate-img"><img src="${plateSrc(lid)}" width="${m[1]}" height="${m[2]}" alt="${esc(m[0])}">`
+    +`<figcaption class="plate-cap">Plate ${i+1} — ${esc(lvEn(lid))}</figcaption></figure>`;
+}
+
+function renderHome(){
+  const lib=LIBRARY.library;
+  let html='';
+  let any=false;
+  for(let i=0;i<levels.length;i++){
+    const lid=levels[i], items=(byLevel[lid]||[]).filter(matches);
+    if(!items.length) continue;
+    any=true;
+    html+=`<section class="idx-level"><h2><span class="he">${esc(lvHe(lid))}</span>`
+      +`<span class="en">LEVEL ${i+1} — ${esc(lvEn(lid))}</span>`
+      +`<span class="n">${items.length}</span></h2><ol class="idx">`
+      +items.map(p=>`<li><a href="${esc(U.pattern(p.id))}">`
+        +`<span class="idx-he">${esc(p.name.he)}${MARK[p.id]?'<span class="spatial" title="נמדד באטלס">◆</span>':''}</span>`
+        +`<span class="idx-dots"></span><span class="idx-num">${heNum(p.number)}</span></a></li>`).join('')
+      +`</ol></section>`;
+  }
+  if(!any) html=`<p class="no-results">לא נמצאו תבניות.</p>`;
+  const lede = query ? '' :
+    `<p class="idx-lede">שש שכבות, וכל אחת חסרה בלי האחרות. <b>החצרות, הבניינים והרחוב מרצפים יחד את העיר</b> — `
+    +`הרחוב הוא הדיסקה שממנה נוקב כל מה שבנוי. לחץ על שכבה בציור כדי להיכנס למפלס, או בחר תבנית מן המפתח.</p>`;
+  const colo = query ? '' :
+    `<footer class="colophon"><p>${esc(lib.amahConversion.note)}</p>`
+    +`<p class="c-meta">גרסה ${esc(lib.version)} · עודכן ${esc(lib.lastUpdated)} · ${patterns.length} תבניות ב־${levels.length} מפלסים</p></footer>`;
+  document.getElementById('view').innerHTML = lede + html + colo;
+  document.title = lib.name.he;
+}
+
+function renderLevel(lid){
+  const i=LVI[lid], items=byLevel[lid]||[];
+  document.getElementById('view').innerHTML =
+    `<a class="crumb" href="${esc(U.home())}">← מפתח</a>`
+    + plateFigure(lid,i)
+    + `<div class="p-lv">${esc(lvHe(lid))}</div>`
+    + `<div class="p-en">LEVEL ${i+1} — ${esc(lvEn(lid))} · ${items.length}</div><hr class="p-rule">`
+    + `<ul class="plist">` + items.map(p=>
+        `<li><a href="${esc(U.pattern(p.id))}"><span class="pn-num">${heNum(p.number)}</span>`
+        +`<span class="pn-he">${esc(p.name.he)}${MARK[p.id]?'<span class="spatial">◆</span>':''}</span></a></li>`).join('')
+    + `</ul>`;
+  document.title = lvHe(lid) + ' — ' + LIBRARY.library.name.he;
+}
+
+function renderPattern(p){
+  const i=LVI[p.level], rel=p.relationships||{};
+  const idx=patterns.findIndex(x=>x.id===p.id);
+  const prev=patterns[idx-1], next=patterns[idx+1];
+  let h = `<div class="reading">`
+    + `<a class="crumb" href="${esc(U.level(p.level))}">← ${esc(lvHe(p.level))}</a>`
+    + `<div class="eyebrow"><span class="ord">תבנית ${heNum(p.number)}</span>`
+    + `<span>LEVEL ${i+1} — ${esc(lvEn(p.level))}</span>`
+    + `<span class="badge ${esc(p.status)}">${esc(STATUS[p.status]||p.status)}</span></div>`
+    + `<h2 class="p-title">${esc(p.name.he)}</h2>`;
+  if(PLATE[p.id]) h += `<figure class="plate-img"><img src="${plateSrc(PLATE[p.id][0])}" width="1000" height="667" alt="${esc(PLATE[p.id][1])}">`
+    + `<figcaption class="plate-cap">${esc(PLATE[p.id][1])}</figcaption></figure>`;
+  h += `<section class="sect"><div class="sect-label"><span class="term">הקשר</span><span class="rule"></span></div><p>${esc(p.context)}</p></section>`
+    + `<section class="sect problem"><div class="sect-label"><span class="term">הבעיה</span><span class="rule"></span></div><p>${esc(p.problem)}</p></section>`
+    + `<section class="sect therefore"><div class="sect-label"><span class="term">לפיכך</span><span class="rule"></span></div><p>${esc(p.solution)}</p></section>`;
+
+  if(p.sources && p.sources.length){
+    h += `<section class="sources"><div class="sect-label"><span class="term">מקורות</span><span class="rule"></span></div>`
+      + p.sources.map(s=>`<div class="src"><div class="src-ref">${esc(s.ref.he)}</div>`
+          + (s.quote?`<blockquote class="src-q">${rubricQuote(s.quote)}</blockquote>`:'')
+          + `<p class="src-i">${esc(s.interpretation)}</p>`
+          + `<span class="ver ${esc(s.verification)}">${esc(VER[s.verification]||s.verification)}</span></div>`).join('')
+      + `</section>`;
+  }
+  if(p.measurableCriteria && p.measurableCriteria.length){
+    h += `<section class="sect"><div class="sect-label"><span class="term">אמות מידה</span><span class="rule"></span></div>`
+      + `<table class="crit"><thead><tr><th>כלל</th><th>ערך</th><th>בסיס</th></tr></thead><tbody>`
+      + p.measurableCriteria.map(c=>`<tr><td>${esc(c.description)}`
+          + (c.metricKey?`<div class="mkey">${esc(c.metricKey)}</div>`:'') + `</td>`
+          + `<td class="val">${fmtValue(c)}</td>`
+          + `<td class="basis">${esc(c.basis||'')}</td></tr>`).join('')
+      + `</tbody></table></section>`;
+  }
+  if(p.adaptationNotes){
+    h += `<div class="adapt"><div class="sect-label"><span class="term">התאמות</span></div><p>${esc(p.adaptationNotes)}</p></div>`;
+  }
+  if(p.tags && p.tags.length){
+    h += `<div class="tags">`+p.tags.map(t=>`<span class="tag-pill">${esc(t)}</span>`).join('')+`</div>`;
+  }
+  const kinds=['larger','smaller','related','conflicts'].filter(k=>(rel[k]||[]).length);
+  if(kinds.length){
+    h += `<div class="rels">` + kinds.map(k=>
+      `<div class="relrow"><span class="lab">${REL_LAB[k]}</span>`
+      + rel[k].filter(id=>byId[id]).map(id=>
+          `<a class="chip${k==='conflicts'?' conflict':''}" href="${esc(U.pattern(id))}" data-pid="${esc(id)}">${esc(byId[id].name.he)}</a>`).join('')
+      + `</div>`).join('') + `</div>`;
+  }
+  h += `<nav class="pager">`
+    + (prev?`<a href="${esc(U.pattern(prev.id))}"><span class="dir">← הקודמת</span><span class="nm">${esc(prev.name.he)}</span></a>`:'<span></span>')
+    + (next?`<a href="${esc(U.pattern(next.id))}" style="text-align:left"><span class="dir">הבאה →</span><span class="nm">${esc(next.name.he)}</span></a>`:'<span></span>')
+    + `</nav></div>`;
+
+  document.getElementById('view').innerHTML = h;
+  document.title = p.name.he + ' — ' + LIBRARY.library.name.he;
+}
+
+/* ---------- masthead nav ---------- */
+function renderNav(active){
+  const el=document.getElementById('nav'); if(!el) return;
+  const items=[{key:'home',href:U.home(),he:'מפתח'}].concat(
+    Object.keys(PAGES).map(s=>({key:s,href:U.page(s),he:PAGES[s].name.he})));
+  el.innerHTML = items.map(it=>
+    `<a href="${esc(it.href)}"${it.key===active?' aria-current="page"':''}>${esc(it.he)}</a>`).join('');
+}
+
+/* ---------- editorial pages ----------
+   pages.json carries prose as typed blocks rather than raw HTML, so the essays
+   inherit the site's typography and the blocks below that read from LIBRARY
+   (levels, badges, amah, anatomy) can never fall out of step with the data. */
+const clip = (s,n) => {
+  s = String(s||'');
+  return s.length>n ? esc(s.slice(0,n).replace(/\s+\S*$/,'')) + '…' : esc(s);
+};
+const BLOCK = {
+  lede: b => `<p class="pg-lede">${esc(b.text)}</p>`,
+  h:    b => `<div class="sect-label pg-sect"><span class="term">${esc(b.text)}</span><span class="rule"></span></div>`,
+  p:    b => `<p>${esc(b.text)}</p>`,
+  note: b => `<div class="adapt"><p>${esc(b.text)}</p></div>`,
+  dl:   b => `<dl class="dl">`+(b.items||[]).map(i=>
+          `<div><dt>${esc(i.term)}</dt><dd>${esc(i.text)}</dd></div>`).join('')+`</dl>`,
+
+  levels: b => `<div class="lvlist">`+levels.map((lid,i)=>{
+      const g=(b.gloss||{})[lid]||'';
+      return `<div class="lvrow"><a href="${esc(U.level(lid))}"><span class="lvhead">`
+        + `<span class="lvname">${esc(lvHe(lid))}</span>`
+        + `<span class="en">LEVEL ${i+1} — ${esc(lvEn(lid))}</span>`
+        + `<span class="lvn">${(byLevel[lid]||[]).length}</span></span></a>`
+        + (g?`<p>${esc(g)}</p>`:'')+`</div>`;
+    }).join('')+`</div>`,
+
+  badges: b => {
+      const status = b.kind==='status';
+      const map = status ? STATUS : VER;
+      return Object.keys(map).map(k=>
+        `<div class="bg-row"><span class="${status?'badge':'ver'} ${esc(k)}">${esc(map[k])}</span>`
+        + `<span class="bg-txt">${esc((b.gloss||{})[k]||'')}</span></div>`).join('');
+    },
+
+  amah: () => {
+      const a=LIBRARY.library.amahConversion||{};
+      const row=(t,v)=> Array.isArray(v)
+        ? `<div><dt>${esc(t)}</dt><dd><span class="rng">${esc(v[0])}–${esc(v[1])}</span> מטר</dd></div>` : '';
+      return `<dl class="dl">${row('אמה',a.amah_m)}${row('טפח',a.tefach_m)}</dl>`
+        + (a.note?`<div class="adapt"><p>${esc(a.note)}</p></div>`:'');
+    },
+
+  anatomy: b => {
+      const p=byId[b.pattern]; if(!p) return '';
+      const n=b.notes||{}, rel=p.relationships||{};
+      const step=(term,note,label,body)=>
+        `<div class="anat-step"><div class="anat-term">${esc(term)}</div>`
+        + (note?`<p class="anat-note">${esc(note)}</p>`:'')
+        + (body?`<div class="anat-eg"><span class="eg-lab">${esc(label)}</span>${body}</div>`:'')
+        + `</div>`;
+      const src=(p.sources||[])[0], crit=(p.measurableCriteria||[])[0];
+      const chips=['larger','smaller','conflicts']
+        .reduce((a,k)=>a.concat(rel[k]||[]),[]).filter(id=>byId[id]).slice(0,3);
+      let h=`<div class="anat">`
+        + step('כותרת, מספר ומפלס', n.title, 'דוגמה',
+            `תבנית ${heNum(p.number)} · ${esc(lvHe(p.level))} · ${esc(p.name.he)}`)
+        + step('הקשר',  n.context,  'מתוך התבנית', clip(p.context,190))
+        + step('הבעיה', n.problem,  'מתוך התבנית', clip(p.problem,190))
+        + step('לפיכך', n.solution, 'מתוך התבנית', clip(p.solution,190));
+      if(src)  h += step('מקורות', n.sources, src.ref.he,
+                     (src.quote?`<q>${esc(src.quote)}</q><br>`:'')+clip(src.interpretation,150));
+      if(crit) h += step('אמות מידה', n.criteria, 'מתוך התבנית', clip(crit.description,170));
+      if(p.adaptationNotes) h += step('התאמות', n.adapt, 'מתוך התבנית', clip(p.adaptationNotes,170));
+      if(chips.length) h += step('קשרים', n.rels, 'מתוך התבנית',
+                     chips.map(id=>esc(byId[id].name.he)).join(' · '));
+      return h+`</div><p><a class="chip" href="${esc(U.pattern(p.id))}">`
+        + `לקריאת התבנית במלואה — ${esc(p.name.he)}</a></p>`;
+    }
+};
+
+function renderPage(slug){
+  const pg=PAGES[slug]; if(!pg) return renderNotFound();
+  document.getElementById('view').innerHTML =
+    `<div class="pg"><a class="crumb" href="${esc(U.home())}">← מפתח</a>`
+    + `<div class="p-lv">${esc(pg.name.he)}</div>`
+    + `<div class="p-en">${esc(pg.name.en||'')}</div><hr class="p-rule">`
+    + (pg.blocks||[]).map(b=>BLOCK[b.type]?BLOCK[b.type](b):'').join('')
+    + `</div>`;
+  document.title = pg.name.he + ' — ' + LIBRARY.library.name.he;
+}
+
+function renderNotFound(){
+  document.getElementById('view').innerHTML =
+    `<div class="nf"><div class="nf-code">404</div><h2>הדף הזה איננו</h2>`
+    + `<p>ייתכן שהקישור השתנה, או שהתבנית שחיפשתם עדיין לא נכתבה. המפתח המלא פתוח לפניכם.</p>`
+    + `<p><a class="chip" href="${esc(U.home())}">חזרה למפתח</a></p></div>`;
+  document.title = 'הדף לא נמצא — ' + LIBRARY.library.name.he;
+}
+
+/* ---------- camera & scene effects (browser only) ---------- */
+const FRAME={x:35,y:-56};
+function setCamera(mode,i){
+  const cam=document.getElementById('camera'); if(!cam||!cam.style) return;
+  if(mode==='level'){
+    const cy=(i===0?103:100)-i*STEP;
+    cam.style.transform=`translate(${FRAME.x}px,${FRAME.y}px) scale(1.34) translate(0px,${-cy}px)`;
+  } else if(mode==='assembled'){
+    cam.style.transform=`translate(${FRAME.x}px,${FRAME.y}px) scale(1.5) translate(0px,-105px)`;
+  } else cam.style.transform='';
+}
+function paint(mode,lid,pid){
+  const scene=document.getElementById('scene');
+  if(!scene || typeof scene.querySelectorAll!=='function') return;   /* smoke sandbox */
+  const body=document.body;
+  body.className = 'mode-'+mode;
+  scene.querySelectorAll('.layer').forEach(g=>g.classList.remove('sel','on'));
+  scene.classList.remove('focused');
+  if(mode==='level'){
+    scene.classList.remove('assembled');
+    const g=scene.querySelector(`.layer[data-id="${lid}"]`);
+    if(g) g.classList.add('sel');
+    setCamera('level',LVI[lid]);
+  } else if(mode==='pattern'){
+    locator(pid,null);
+    document.querySelectorAll('.chip').forEach(c=>{
+      c.addEventListener('pointerenter',()=>locator(pid,c.dataset.pid));
+      c.addEventListener('pointerleave',()=>locator(pid,null));
+      c.addEventListener('focus',()=>locator(pid,c.dataset.pid));
+      c.addEventListener('blur',()=>locator(pid,null));
+    });
+    if(window.scrollTo) window.scrollTo(0,0);
+  } else {
+    setCamera(scene.classList.contains('assembled')?'assembled':'atlas');
+  }
+}
+
+/* ---------- routing ----------
+   Real paths, so every pattern is its own document. Links shared back when the
+   app used #p/… still resolve, which is why the hash is consulted first. */
+function currentPath(){
+  const h = location.hash || '';
+  if(h.indexOf('#p/')===0)  return '/p/'  + decodeURIComponent(h.slice(3))  + '/';
+  if(h.indexOf('#lv/')===0) return '/lv/' + decodeURIComponent(h.slice(4)) + '/';
+  if(h.indexOf('#/')===0)   return h.slice(1);
+  if(HASH_ROUTING) return '/';          /* the file's own path means nothing here */
+  let p = location.pathname || '/';
+  if(BASE!=='/' && p.indexOf(BASE)===0) p = '/' + p.slice(BASE.length);
+  return p.charAt(0)==='/' ? p : '/'+p;
+}
+function segments(){
+  return currentPath().replace(/^\/+|\/+$/g,'').split('/').map(s=>{
+    try { return decodeURIComponent(s); } catch(e) { return s; }
+  });
+}
+
+/* the pre-rendered pages ship correct <link rel=canonical>; this keeps it
+   honest once the client router starts moving between them */
+function syncMeta(){
+  if(!document.querySelector || !location.origin) return;
+  const url = location.origin + location.pathname;
+  const c = document.querySelector('link[rel="canonical"]');
+  if(c && c.setAttribute) c.setAttribute('href', url);
+  const o = document.querySelector('meta[property="og:url"]');
+  if(o && o.setAttribute) o.setAttribute('content', url);
+}
+
+function route(){
+  syncMeta();
+  const seg = segments();
+  renderNav(seg[0]==='' ? 'home' : (PAGES[seg[0]] ? seg[0] : null));
+  if(seg[0]==='p' && seg[1] && byId[seg[1]]){
+    const p=byId[seg[1]]; renderPattern(p); paint('pattern',p.level,p.id); return;
+  }
+  if(seg[0]==='lv' && seg[1] && byLevel[seg[1]]){
+    renderLevel(seg[1]); paint('level',seg[1],null); return;
+  }
+  if(seg[0] && PAGES[seg[0]]){ renderPage(seg[0]); paint('page',null,null); return; }
+  if(seg[0]){ renderNotFound(); paint('nf',null,null); return; }
+  renderHome(); paint('atlas',null,null);
+}
+
+function go(target){
+  if(HASH_ROUTING){
+    if(location.hash !== target) location.hash = target;   /* hashchange routes */
+    else navigate();
+    return;
+  }
+  if(target===location.pathname) return;
+  if(window.history && history.pushState) history.pushState(null,'',target);
+  navigate();
+}
+
+/* the panel cross-fades on navigation; the drawing only when it actually swaps */
+let navToken=0, booted=false;
+function navigate(){
+  const viewEl=document.getElementById('view'), stageEl=document.getElementById('stage');
+  const reduced = typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!booted || reduced || !viewEl.classList){ booted=true; route(); return; }
+  const seg=segments(), token=++navToken;
+  const willPattern = seg[0]==='p' && !!byId[seg[1]];
+  const stageSwaps = (document.body.className==='mode-pattern') !== willPattern;
+  viewEl.classList.add('out');
+  if(stageSwaps && stageEl) stageEl.classList.add('out');
+  setTimeout(()=>{
+    if(token!==navToken) return;
+    route();
+    /* style flush, not rAF: a hidden tab stops painting and rAF would never fire */
+    void viewEl.offsetHeight;
+    viewEl.classList.remove('out');
+    if(stageEl) stageEl.classList.remove('out');
+  },170);
+}
+window.addEventListener('popstate', navigate);
+window.addEventListener('hashchange', navigate);   /* legacy shared links */
+
+/* Internal links are handed to the router; anything else behaves normally.
+   Attributes are read with getAttribute because href/target on an SVG anchor
+   are SVGAnimatedString objects, and the drawing is full of SVG anchors. */
+if(document.addEventListener){
+  document.addEventListener('click', e=>{
+    if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+    const a = e.target && e.target.closest && e.target.closest('a[href]');
+    if(!a || a.getAttribute('target') || a.hasAttribute('download')) return;
+    const raw = a.getAttribute('href');
+    if(!raw || raw.charAt(0)==='#') return;
+    let u; try{ u = new URL(raw, location.href); }catch(err){ return; }
+    if(u.origin!==location.origin || u.pathname.indexOf(BASE)!==0) return;
+    e.preventDefault();
+    go(u.pathname);
+  });
+}
+
+/* ---------- interaction ---------- */
+(function(){
+  const sub=document.getElementById('sub');
+  if(sub) sub.textContent = 'Atlas — '+patterns.length+' patterns in '+levels.length+' levels';
+
+  const btn=document.getElementById('toggle'), scene=document.getElementById('scene');
+  if(btn && btn.addEventListener && scene && scene.classList.toggle){
+    btn.addEventListener('click',()=>{
+      const assembled=scene.classList.toggle('assembled');
+      btn.setAttribute('aria-pressed',String(!assembled));
+      setCamera(assembled?'assembled':'atlas');
+    });
+  }
+  if(scene && typeof scene.querySelectorAll==='function'){
+    scene.querySelectorAll('.layer').forEach(g=>{
+      g.addEventListener('pointerenter',()=>{
+        if(document.body.className!=='mode-atlas') return;
+        scene.classList.add('focused'); g.classList.add('on');
+      });
+      g.addEventListener('pointerleave',()=>{
+        scene.classList.remove('focused'); g.classList.remove('on');
+      });
+      g.addEventListener('click',e=>{
+        if(e.target.closest && e.target.closest('a')) return;
+        if(typeof matchMedia==='function' && matchMedia('(max-width:760px)').matches) return;
+        go(U.level(g.dataset.id));
+      });
+    });
+  }
+  const s=document.getElementById('search');
+  if(s && s.addEventListener){
+    s.addEventListener('input',e=>{
+      query=e.target.value.trim().toLowerCase();
+      if(currentPath()!=='/'){ go(U.home()); }
+      else { renderHome(); }
+    });
+  }
+})();
+
+/* A link shared while the app still used #p/… . Rewrite it once, quietly, so
+   the reader ends up on the canonical URL instead of a hash that shadows it. */
+if(!HASH_ROUTING && /^#(p|lv)\//.test(location.hash||'') && window.history && history.replaceState){
+  history.replaceState(null, '', BASE + currentPath().replace(/^\//,''));
+}
+
+navigate();
+</script>
+</body>
+</html>
